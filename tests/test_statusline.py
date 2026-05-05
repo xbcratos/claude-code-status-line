@@ -98,6 +98,52 @@ class TestExtractData:
         result = extract_data(json_data, config)
         assert result["git_branch"] == "feature-branch"
 
+    def test_extract_git_branch_truncates_long_name(self, tmp_path):
+        """Long branch names are truncated using max_branch_length from config."""
+        long_branch = "feature/very-long-feature-branch-name-for-testing-statusline-truncation"
+        git_dir = tmp_path / ".git"
+        git_dir.mkdir()
+        head_file = git_dir / "HEAD"
+        head_file.write_text(f"ref: refs/heads/{long_branch}\n")
+
+        json_data = {"workspace": {"current_dir": str(tmp_path)}}
+        config = {"max_branch_length": 20}
+        result = extract_data(json_data, config)
+        # First field of git_branch (split by space) is the branch name
+        rendered_branch = result["git_branch"].split(" ")[0]
+        assert len(rendered_branch) == 20
+        assert rendered_branch.endswith("…")
+        assert rendered_branch == long_branch[:19] + "…"
+
+    def test_extract_git_branch_truncation_disabled_with_zero(self, tmp_path):
+        """Setting max_branch_length to 0 disables truncation."""
+        long_branch = "feature/" + "x" * 100
+        git_dir = tmp_path / ".git"
+        git_dir.mkdir()
+        head_file = git_dir / "HEAD"
+        head_file.write_text(f"ref: refs/heads/{long_branch}\n")
+
+        json_data = {"workspace": {"current_dir": str(tmp_path)}}
+        config = {"max_branch_length": 0}
+        result = extract_data(json_data, config)
+        rendered_branch = result["git_branch"].split(" ")[0]
+        assert rendered_branch == long_branch
+
+    def test_extract_git_branch_default_truncation(self, tmp_path):
+        """When config omits max_branch_length, the default (40) is applied."""
+        long_branch = "feature/" + "x" * 100
+        git_dir = tmp_path / ".git"
+        git_dir.mkdir()
+        head_file = git_dir / "HEAD"
+        head_file.write_text(f"ref: refs/heads/{long_branch}\n")
+
+        json_data = {"workspace": {"current_dir": str(tmp_path)}}
+        config = {}  # missing key -> default 40
+        result = extract_data(json_data, config)
+        rendered_branch = result["git_branch"].split(" ")[0]
+        assert len(rendered_branch) == 40
+        assert rendered_branch.endswith("…")
+
     def test_extract_cost(self):
         """Test extracts cost."""
         json_data = {

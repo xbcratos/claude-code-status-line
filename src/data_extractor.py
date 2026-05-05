@@ -9,7 +9,8 @@ import os
 from datetime import datetime
 from typing import Dict, Any
 
-from git_utils import get_git_branch, get_git_status, get_pr_status
+import constants
+from git_utils import get_git_branch, get_git_status, get_pr_status, truncate_branch_name
 from system_utils import get_cpu_usage, get_memory_usage, get_battery_status
 from python_utils import get_python_version
 
@@ -37,7 +38,7 @@ class DataExtractor:
         data.update(self._extract_model(json_data))
         data.update(self._extract_version(json_data))
         data.update(self._extract_context(json_data))
-        data.update(self._extract_workspace(json_data))
+        data.update(self._extract_workspace(json_data, config))
         # Pass accumulated data for cross-field calculations (e.g., tokens_per_minute)
         data.update(self._extract_cost(json_data, data))
         data.update(self._extract_output_style(json_data))
@@ -116,7 +117,7 @@ class DataExtractor:
 
         return data
 
-    def _extract_workspace(self, json_data: Dict[str, Any]) -> Dict[str, Any]:
+    def _extract_workspace(self, json_data: Dict[str, Any], config: Dict[str, Any]) -> Dict[str, Any]:
         """
         Extract workspace information.
 
@@ -124,6 +125,7 @@ class DataExtractor:
 
         Args:
             json_data: Raw JSON data
+            config: Configuration dictionary (used for branch-name truncation)
 
         Returns:
             Dictionary with 'current_dir' and optionally 'git_branch' keys
@@ -136,6 +138,11 @@ class DataExtractor:
             # Get git branch for the workspace
             git_branch = get_git_branch(cwd)
             if git_branch:
+                max_len = config.get(
+                    constants.CONFIG_KEY_MAX_BRANCH_LENGTH,
+                    constants.DEFAULT_MAX_BRANCH_LENGTH,
+                )
+                git_branch = truncate_branch_name(git_branch, max_len)
                 parts = [git_branch]
 
                 # Add git status if available

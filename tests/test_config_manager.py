@@ -262,6 +262,41 @@ class TestValidateConfig:
         result = validate_config(config)
         assert result["progress_bar_width"] == constants.DEFAULT_PROGRESS_BAR_WIDTH
 
+    def test_max_branch_length_default_present(self):
+        """Default config exposes max_branch_length."""
+        from config_manager import get_default_config
+        assert get_default_config()["max_branch_length"] == constants.DEFAULT_MAX_BRANCH_LENGTH
+
+    def test_invalid_max_branch_length_negative(self):
+        """Validates max_branch_length rejects negative numbers."""
+        config = {"max_branch_length": -10}
+        result = validate_config(config)
+        assert result["max_branch_length"] == constants.DEFAULT_MAX_BRANCH_LENGTH
+
+    def test_invalid_max_branch_length_not_int(self):
+        """Validates max_branch_length rejects non-integer types."""
+        config = {"max_branch_length": "40"}
+        result = validate_config(config)
+        assert result["max_branch_length"] == constants.DEFAULT_MAX_BRANCH_LENGTH
+
+    def test_invalid_max_branch_length_bool_rejected(self):
+        """Validates max_branch_length rejects bool (which is an int subclass)."""
+        config = {"max_branch_length": True}
+        result = validate_config(config)
+        assert result["max_branch_length"] == constants.DEFAULT_MAX_BRANCH_LENGTH
+
+    def test_valid_max_branch_length_zero_kept(self):
+        """A max_branch_length of 0 (disable truncation) is valid."""
+        config = {"max_branch_length": 0}
+        result = validate_config(config)
+        assert result["max_branch_length"] == 0
+
+    def test_valid_max_branch_length_custom_kept(self):
+        """A positive max_branch_length is preserved."""
+        config = {"max_branch_length": 25}
+        result = validate_config(config)
+        assert result["max_branch_length"] == 25
+
     def test_invalid_color(self):
         """Test validates and fixes invalid colors."""
         config = {

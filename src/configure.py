@@ -98,9 +98,12 @@ def show_menu(config):
     print("5. Reorder Fields")
     print(f"6. Progress Bar Settings (Currently: {'On' if config[constants.CONFIG_KEY_SHOW_PROGRESS_BARS] else 'Off'}, Width: {config[constants.CONFIG_KEY_PROGRESS_BAR_WIDTH]})")
     print(f"7. Toggle Colors On/Off (Currently: {'On' if config[constants.CONFIG_KEY_ENABLE_COLORS] else 'Off'})")
-    print("8. Reset to Defaults")
-    print("9. Preview Statusline")
-    print("10. Save and Exit")
+    _max_branch = config.get(constants.CONFIG_KEY_MAX_BRANCH_LENGTH, constants.DEFAULT_MAX_BRANCH_LENGTH)
+    _branch_state = "disabled" if _max_branch == 0 else f"{_max_branch} chars"
+    print(f"8. Branch Name Truncation (Currently: {_branch_state})")
+    print("9. Reset to Defaults")
+    print("10. Preview Statusline")
+    print("11. Save and Exit")
     print()
     print("0. Exit without saving")
     print()
@@ -319,6 +322,43 @@ def reorder_fields_menu(config):
 
     return False
 
+def branch_truncation_menu(config):
+    """Menu for configuring git branch name truncation."""
+    clear_screen()
+    print("Branch Name Truncation")
+    print("=" * 50)
+    print()
+    current = config.get(
+        constants.CONFIG_KEY_MAX_BRANCH_LENGTH,
+        constants.DEFAULT_MAX_BRANCH_LENGTH,
+    )
+    print(f"Current: {'disabled' if current == 0 else str(current) + ' characters'}")
+    print()
+    print("Long git branch names overflow the statusline's identity line and")
+    print("cause Claude Code to visually truncate one or more lines.")
+    print("Set a max length to abbreviate them with an ellipsis (e.g. 40).")
+    print("Enter 0 to disable truncation entirely.")
+    print()
+
+    raw = input("New max length (or press Enter to keep current): ").strip()
+    if not raw:
+        return False
+    try:
+        new_length = int(raw)
+    except ValueError:
+        print("Invalid input, must be an integer")
+        input("Press Enter to continue...")
+        return True
+
+    if new_length < 0:
+        print("Value must be 0 or greater")
+        input("Press Enter to continue...")
+        return True
+
+    config[constants.CONFIG_KEY_MAX_BRANCH_LENGTH] = new_length
+    return False
+
+
 def progress_bar_settings_menu(config):
     """Menu for progress bar settings."""
     clear_screen()
@@ -442,14 +482,17 @@ def main():
         elif choice == "7":
             config[constants.CONFIG_KEY_ENABLE_COLORS] = not config.get(constants.CONFIG_KEY_ENABLE_COLORS, constants.DEFAULT_ENABLE_COLORS)
         elif choice == "8":
+            while branch_truncation_menu(config):
+                pass
+        elif choice == "9":
             confirm = input("Reset to defaults? (y/n): ").strip().lower()
             if confirm == "y":
                 config = get_default_config()
                 print("Configuration reset to defaults")
                 input("Press Enter to continue...")
-        elif choice == "9":
-            preview_statusline(config)
         elif choice == "10":
+            preview_statusline(config)
+        elif choice == "11":
             save_config(config)
             print("\nConfiguration saved!")
             break

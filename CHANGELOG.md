@@ -492,6 +492,22 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test coverage stats (v1.2.6): 75% coverage (1331 statements)
 - git_utils.py now at 100% coverage
 
+## [1.2.7] - 2026-05-05
+
+### Fixed
+- **Statusline truncation with long branch names**: Recent versions of Claude Code (>= 2.1.105) visually truncate statusline output that overflows the terminal width, which often hid lines 2 (context) and 3 (metrics) entirely when the identity line was too wide. Long branch names are now abbreviated with a trailing ellipsis so the first line stays within the terminal width.
+
+### Added
+- New `max_branch_length` configuration option (default: `40`). Set to `0` to disable branch-name truncation entirely.
+- New menu entry in the interactive configurator (`claude-statusline-config` → option 8) to adjust the limit. Existing menu options 8–10 shifted to 9–11.
+- New `truncate_branch_name()` helper in `git_utils.py`.
+
+### Tests
+- Added 15 new tests covering the truncation helper, config validation for `max_branch_length`, and end-to-end branch truncation through `extract_data`. Total tests: 247 (was 232).
+
+### Documentation
+- Updated README.md with a Branch Name Truncation section, a new troubleshooting entry, and the updated test count.
+
 ## [Unreleased]
 
 ### Possible Future Enhancements

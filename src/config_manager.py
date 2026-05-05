@@ -61,7 +61,8 @@ class ConfigManager:
             "colors": constants.DEFAULT_COLORS.copy(),
             "show_progress_bars": constants.DEFAULT_SHOW_PROGRESS_BARS,
             "progress_bar_width": constants.DEFAULT_PROGRESS_BAR_WIDTH,
-            "enable_colors": constants.DEFAULT_ENABLE_COLORS
+            "enable_colors": constants.DEFAULT_ENABLE_COLORS,
+            "max_branch_length": constants.DEFAULT_MAX_BRANCH_LENGTH,
         }
 
     def validate(self, config: Dict[str, Any]) -> Dict[str, Any]:
@@ -95,6 +96,16 @@ class ConfigManager:
                     f"Using default {default_config['progress_bar_width']}"
                 )
                 config["progress_bar_width"] = default_config["progress_bar_width"]
+
+        # Validate max_branch_length (must be a non-negative int; 0 disables truncation)
+        if "max_branch_length" in config:
+            value = config["max_branch_length"]
+            if not isinstance(value, int) or isinstance(value, bool) or value < 0:
+                warnings.append(
+                    f"Invalid max_branch_length {value!r}, must be a non-negative integer "
+                    f"(0 disables truncation). Using default {default_config['max_branch_length']}"
+                )
+                config["max_branch_length"] = default_config["max_branch_length"]
 
         # Validate colors
         if "colors" in config:

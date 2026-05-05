@@ -8,7 +8,14 @@ from unittest.mock import Mock, patch, mock_open
 # Add src directory to path
 sys.path.insert(0, str(Path(__file__).parent.parent / "src"))
 
-from git_utils import get_git_branch, get_git_status, _is_git_dirty, _get_ahead_behind, get_pr_status
+from git_utils import (
+    get_git_branch,
+    get_git_status,
+    _is_git_dirty,
+    _get_ahead_behind,
+    get_pr_status,
+    truncate_branch_name,
+)
 from colors import colorize
 import constants
 
@@ -542,3 +549,39 @@ class TestGetPRStatus:
             result = get_pr_status(str(tmp_path))
             assert "PR#700" in result
             assert "\033[93m" in result  # Yellow color code
+
+
+class TestTruncateBranchName:
+    """Tests for truncate_branch_name helper."""
+
+    def test_short_branch_unchanged(self):
+        """Branches at or below the limit are returned as-is."""
+        assert truncate_branch_name("main", 40) == "main"
+        assert truncate_branch_name("a" * 40, 40) == "a" * 40
+
+    def test_long_branch_truncated_with_ellipsis(self):
+        """Branches over the limit are truncated and end with the ellipsis."""
+        long_branch = "feature/very-long-feature-branch-name-for-testing"
+        result = truncate_branch_name(long_branch, 20)
+        assert len(result) == 20
+        assert result.endswith(constants.BRANCH_TRUNCATION_ELLIPSIS)
+        assert result == long_branch[:19] + constants.BRANCH_TRUNCATION_ELLIPSIS
+
+    def test_zero_disables_truncation(self):
+        """A max length of 0 disables truncation entirely."""
+        long_branch = "x" * 200
+        assert truncate_branch_name(long_branch, 0) == long_branch
+
+    def test_negative_disables_truncation(self):
+        """A negative max length disables truncation entirely."""
+        long_branch = "x" * 200
+        assert truncate_branch_name(long_branch, -5) == long_branch
+
+    def test_max_length_one_returns_only_ellipsis(self):
+        """A max length of 1 collapses any over-limit branch to the ellipsis."""
+        assert truncate_branch_name("main", 1) == constants.BRANCH_TRUNCATION_ELLIPSIS
+
+    def test_empty_branch_unchanged(self):
+        """An empty branch name returns empty regardless of the limit."""
+        assert truncate_branch_name("", 10) == ""
+        assert truncate_branch_name("", 0) == ""

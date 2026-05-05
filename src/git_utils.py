@@ -172,6 +172,29 @@ def get_git_branch(cwd: str) -> str:
     return ""
 
 
+def truncate_branch_name(branch: str, max_length: int) -> str:
+    """
+    Truncate a branch name to a maximum length, appending an ellipsis.
+
+    Long branch names cause the statusline's identity line to overflow the
+    terminal width, which Claude Code (>=2.1.105) renders as visual truncation
+    of one or more lines. Keeping the branch name short avoids the overflow.
+
+    Args:
+        branch: Original branch name
+        max_length: Maximum allowed length. <=0 disables truncation.
+
+    Returns:
+        The branch name unchanged if within the limit, otherwise the first
+        ``max_length - 1`` characters followed by a single-column ellipsis.
+    """
+    if max_length <= 0 or len(branch) <= max_length:
+        return branch
+    if max_length == 1:
+        return constants.BRANCH_TRUNCATION_ELLIPSIS
+    return branch[: max_length - 1] + constants.BRANCH_TRUNCATION_ELLIPSIS
+
+
 def get_pr_status(cwd: str) -> str:
     """
     Get PR status for the current branch using GitHub CLI.

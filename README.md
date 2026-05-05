@@ -216,9 +216,27 @@ Example configuration:
   },
   "show_progress_bars": true,
   "progress_bar_width": 10,
-  "enable_colors": true
+  "enable_colors": true,
+  "max_branch_length": 40
 }
 ```
+
+#### Branch Name Truncation
+
+Long git branch names can overflow the terminal width on the statusline's
+identity line. Recent versions of Claude Code (>= 2.1.105) react to that
+overflow by visually truncating one or more lines, which can make line 2
+(context) and line 3 (metrics) disappear entirely.
+
+`max_branch_length` controls how aggressively branch names are abbreviated:
+
+- A positive integer (default: `40`) trims the branch name to that many
+  characters and appends a single-column ellipsis (`…`).
+- `0` disables truncation entirely (you'll see the full branch name and may
+  hit the overflow described above).
+
+You can change it interactively via `claude-statusline-config` → Option 8,
+or by editing `~/.claude-code-statusline/config.json` directly.
 
 ## Testing
 
@@ -232,7 +250,7 @@ echo '{"model":{"display_name":"Sonnet 4"},"version":"v1.0.85","context_window":
 
 ### Automated Testing
 
-The project includes a comprehensive test suite with **216 tests** covering all core functionality.
+The project includes a comprehensive test suite with **247 tests** covering all core functionality.
 
 **Run tests:**
 ```bash
@@ -262,7 +280,7 @@ python3 -m pytest tests/ --cov=src --cov-report=term-missing
 - python_utils.py: 71%
 - configure.py: 0% (interactive CLI, not unit-tested)
 
-Test breakdown: 232 tests (221 unit tests + 11 integration tests)
+Test breakdown: 247 tests (236 unit tests + 11 integration tests)
 
 ## Troubleshooting
 
@@ -281,6 +299,13 @@ Test breakdown: 232 tests (221 unit tests + 11 integration tests)
 - Ensure you're in a git repository
 - Verify git is installed: `git --version`
 - Check that the git repository is properly initialized
+
+### Lines 2 and 3 are missing (or the identity line is cut off)
+- This is caused by long branch names making line 1 wider than the terminal,
+  which Claude Code (>= 2.1.105) handles by visually truncating output.
+- The default `max_branch_length` of 40 mitigates this. Lower the value if
+  you still see overflow, or raise it if you prefer the full name.
+- See [Branch Name Truncation](#branch-name-truncation) above.
 
 ### PR status not showing
 - Ensure GitHub CLI (gh) is installed: `gh --version`
