@@ -50,8 +50,8 @@ python3 ~/.claude-code-statusline/configure.py
 By default, you'll see:
 
 ```
-📁 my-project  🌿 main  🤖 Sonnet 4  📟 v1.0.85
-🧠 Context Remaining: 95% [=========-]
+📁 my-project  🤖 Sonnet 4  📟 v1.0.85
+🌿 main  🧠 95% [=========-]  ⌛ 30m
 💰 $2.48 ($12.40/h)  📊 15000 tok (1250 tpm)
 ```
 

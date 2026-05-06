@@ -86,15 +86,15 @@ The configuration tool provides:
 
 **Compact Mode** (default) - Icons and values only:
 ```
-📁 my-project  🌿 main ✓  🤖 claude-sonnet-4-5-20250929  📟 v1.0.85  🐍 3.11.5  🕐 2026-02-05 15:30:42
-🧠 Context Remaining: 85% [========--]
+📁 my-project  🤖 claude-sonnet-4-5-20250929  📟 v1.0.85  🐍 3.11.5  🕐 2026-02-05 15:30:42
+🌿 main ✓  🧠 85% [========--]  ⌛ 30m
 📊 75000 tok (2500 tpm)  💰 $12.50 ($25.00/h)  💻 25%  🧮 8.5GB  🔋 85%
 ```
 
 **Verbose Mode** - Labeled fields for clarity:
 ```
-📁 Directory: my-project  🌿 Git branch: main ✓  🤖 Model: claude-sonnet-4-5-20250929  📟 Version: v1.0.85  🐍 Python: 3.11.5  🕐 Time: 2026-02-05 15:30:42
-🧠 Context remaining: 85% [========--]  ⌛ Duration: 30m
+📁 Directory: my-project  🤖 Model: claude-sonnet-4-5-20250929  📟 Version: v1.0.85  🐍 Python: 3.11.5  🕐 Time: 2026-02-05 15:30:42
+🌿 Git branch: main ✓  🧠 Context remaining: 85% [========--]  ⌛ Duration: 30m
 📊 Tokens: 75000 tok (2500 tpm)  💰 Cost: $12.50 ($25.00/h)  💻 CPU: 25%  🧮 Memory: 8.5GB  🔋 Battery: 85%
 ```
 
@@ -224,9 +224,9 @@ Example configuration:
 #### Branch Name Truncation
 
 Long git branch names can overflow the terminal width on the statusline's
-identity line. Recent versions of Claude Code (>= 2.1.105) react to that
-overflow by visually truncating one or more lines, which can make line 2
-(context) and line 3 (metrics) disappear entirely.
+status line (line 2). Recent versions of Claude Code (>= 2.1.105) react to
+that overflow by visually truncating one or more lines, which can make
+line 3 (metrics) disappear entirely.
 
 `max_branch_length` controls how aggressively branch names are abbreviated:
 
@@ -300,8 +300,8 @@ Test breakdown: 247 tests (236 unit tests + 11 integration tests)
 - Verify git is installed: `git --version`
 - Check that the git repository is properly initialized
 
-### Lines 2 and 3 are missing (or the identity line is cut off)
-- This is caused by long branch names making line 1 wider than the terminal,
+### Line 3 is missing (or the status line is cut off)
+- This is caused by long branch names making line 2 wider than the terminal,
   which Claude Code (>= 2.1.105) handles by visually truncating output.
 - The default `max_branch_length` of 40 mitigates this. Lower the value if
   you still see overflow, or raise it if you prefer the full name.

@@ -52,8 +52,8 @@ DEFAULT_PROGRESS_BAR_WIDTH = 10
 # ============================================================================
 
 # Maximum length for displayed git branch names. Long branch names cause the
-# identity line to overflow the terminal width, which Claude Code (>=2.1.105)
-# truncates visually. Set to 0 to disable truncation.
+# status line (line 2) to overflow the terminal width, which Claude Code
+# (>=2.1.105) truncates visually. Set to 0 to disable truncation.
 DEFAULT_MAX_BRANCH_LENGTH = 40
 BRANCH_TRUNCATION_ELLIPSIS = "…"  # single-column ellipsis character
 

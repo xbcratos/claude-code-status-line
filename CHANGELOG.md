@@ -492,6 +492,21 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test coverage stats (v1.2.6): 75% coverage (1331 statements)
 - git_utils.py now at 100% coverage
 
+## [1.2.8] - 2026-05-06
+
+### Changed
+- **Layout reorganization**: `git_branch` moved from line 1 (identity) to line 2 (status). Line 1 now holds only stable identity fields (directory, model, version, style, python, datetime); line 2 groups session state (branch, context%, duration). This prevents long branch names from overflowing line 1 and makes the visual grouping more coherent.
+- **Compact-mode context label dropped**: in compact mode, the context field now renders as `🧠 85% [========--]` instead of `🧠 Context Remaining: 85% [========--]`, matching the icon-only convention used by every other compact field. Verbose mode still shows the full `Context remaining:` label.
+
+### Fixed
+- Followup to v1.2.7: even with branch-name truncation, line 1 could still get clipped on narrow terminals when many identity fields were enabled. Moving the branch off line 1 removes the hottest source of overflow.
+
+### Tests
+- Updated 2 integration tests in `test_integration.py` to assert the new line assignments. Total tests: 247 (unchanged).
+
+### Documentation
+- Updated README.md (display mode examples, branch truncation section, troubleshooting), FIELD_ORDERING.md (line assignments and example outputs), and QUICKSTART.md (default output example).
+
 ## [1.2.7] - 2026-05-05
 
 ### Fixed

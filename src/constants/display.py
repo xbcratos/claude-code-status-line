@@ -44,14 +44,14 @@ DEFAULT_DISPLAY_MODE = DISPLAY_MODE_COMPACT
 # Line Grouping
 # ============================================================================
 
-LINE_IDENTITY = 1  # Directory, branch, model, version, style
-LINE_STATUS = 2    # Context, duration
+LINE_IDENTITY = 1  # Directory, model, version, style
+LINE_STATUS = 2    # Branch, context, duration
 LINE_METRICS = 3   # Cost, tokens, lines changed
 
 # Map fields to their display line
 FIELD_LINE_ASSIGNMENT: Dict[str, int] = {
     FIELD_CURRENT_DIR: LINE_IDENTITY,
-    FIELD_GIT_BRANCH: LINE_IDENTITY,
+    FIELD_GIT_BRANCH: LINE_STATUS,
     FIELD_MODEL: LINE_IDENTITY,
     FIELD_VERSION: LINE_IDENTITY,
     FIELD_OUTPUT_STYLE: LINE_IDENTITY,

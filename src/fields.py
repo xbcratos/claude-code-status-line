@@ -165,7 +165,7 @@ class ProgressField(Field):
         return f"{bracket_open}{filled}{empty}{bracket_close}"
 
     def format_compact(self, data: Dict[str, Any], config: Dict[str, Any]) -> str:
-        """Format with progress bar in compact mode."""
+        """Format with progress bar in compact mode (icon + percentage + bar)."""
         percentage = data.get(self.name)
         if percentage is None:
             return ""
@@ -173,17 +173,14 @@ class ProgressField(Field):
         icon = config["icons"].get(self.icon_key, "")
         color = config["colors"].get(self.color_key, constants.COLOR_YELLOW)
 
-        # Use label from constants, capitalize first letter of second word for display
-        label_text = self.label.replace("Context remaining:", "Context Remaining:")
-        context_text = f"{label_text} {percentage}%"
-        context_colored = colorize(context_text, color)
+        percentage_colored = colorize(f"{percentage}%", color)
         progress_bar = self._format_progress_bar(
             percentage,
             config[constants.CONFIG_KEY_PROGRESS_BAR_WIDTH],
             config
         )
 
-        return f"{icon} {context_colored} {progress_bar}"
+        return f"{icon} {percentage_colored} {progress_bar}"
 
     def format_verbose(self, data: Dict[str, Any], config: Dict[str, Any]) -> str:
         """Format with progress bar in verbose mode."""
@@ -314,7 +311,7 @@ def create_field_registry() -> Dict[str, Field]:
         constants.FIELD_GIT_BRANCH: SimpleField(
             name=constants.FIELD_GIT_BRANCH,
             icon_key=constants.ICON_KEY_GIT_BRANCH,
-            line=constants.LINE_IDENTITY,
+            line=constants.LINE_STATUS,
             label=constants.FIELD_LABELS[constants.FIELD_GIT_BRANCH]
         ),
         constants.FIELD_MODEL: SimpleField(

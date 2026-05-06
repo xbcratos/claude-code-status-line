@@ -15,20 +15,22 @@ Fields are grouped into semantic lines using constants defined in `constants.py`
 
 **Line 1 (Identity) - `LINE_IDENTITY`:**
 - `current_dir` - Current directory
-- `git_branch` - Git branch name
 - `model` - Model name
 - `version` - Claude Code version
 - `output_style` - Output style name
+- `python_version` - Python interpreter version
+- `datetime` - Current date/time
 
 **Line 2 (Status) - `LINE_STATUS`:**
-- `context_remaining` - Context window remaining (compact mode)
-- `context_remaining` + `duration` - Both shown (verbose mode)
+- `git_branch` - Git branch name (moved here in v1.2.8 to keep line 1 short)
+- `context_remaining` - Context window remaining (with progress bar)
+- `duration` - Session duration
 
 **Line 3 (Metrics) - `LINE_METRICS`:**
 - `cost` - Total cost
 - `tokens` - Total tokens
-- `duration` - Session duration (compact mode, moves to Line 2 in verbose mode)
 - `lines_changed` - Lines modified
+- `cpu_usage`, `memory_usage`, `battery` - System metrics
 
 ## Default Field Order
 
@@ -51,8 +53,8 @@ Fields are grouped into semantic lines using constants defined in `constants.py`
 
 **Output:**
 ```
-📁 my-project  🌿 main  🤖 Sonnet 4  📟 v1.0.85
-🧠 Context Remaining: 95% [=========-]
+📁 my-project  🤖 Sonnet 4  📟 v1.0.85
+🌿 main  🧠 95% [=========-]
 📊 15000 tok (1250 tpm)  💰 $2.48 ($12.40/h)
 ```
 
@@ -78,8 +80,8 @@ Put model information before location:
 
 **Output:**
 ```
-🤖 Sonnet 4  📟 v1.0.85  🌿 main  📁 my-project
-🧠 Context Remaining: 95% [=========-]
+🤖 Sonnet 4  📟 v1.0.85  📁 my-project
+🌿 main  🧠 95% [=========-]
 💰 $2.48 ($12.40/h)  📊 15000 tok (1250 tpm)
 ```
 
@@ -103,8 +105,8 @@ Prioritize cost information:
 
 **Output:**
 ```
-📁 my-project  🌿 main  🤖 Sonnet 4  📟 v1.0.85
-🧠 Context Remaining: 95% [=========-]
+📁 my-project  🤖 Sonnet 4  📟 v1.0.85
+🌿 main  🧠 95% [=========-]
 💰 $2.48 ($12.40/h)  📊 15000 tok (1250 tpm)
 ```
 

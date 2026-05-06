@@ -58,21 +58,22 @@ class TestFullStatuslineOutput:
         lines = result.split("\n")
         assert len(lines) == 3, f"Expected 3 lines, got {len(lines)}"
 
-        # Line 1: Identity (directory, branch, model, version, style)
+        # Line 1: Identity (directory, model, version, style)
         line1 = lines[0]
         assert "📁" in line1, "Missing directory icon"
         assert "my-project" in line1
-        assert "🌿" in line1, "Missing git branch icon"
-        assert "main" in line1
         assert "🤖" in line1, "Missing model icon"
         assert "claude-sonnet-4-5-20250929" in line1
         assert "📟" in line1, "Missing version icon"
         assert "v1.0.85" in line1
         assert "🎨" in line1, "Missing style icon"
         assert "markdown" in line1
+        assert "🌿" not in line1, "Git branch should not be on line 1"
 
-        # Line 2: Status (context, duration)
+        # Line 2: Status (branch, context, duration)
         line2 = lines[1]
+        assert "🌿" in line2, "Missing git branch icon"
+        assert "main" in line2
         assert "🧠" in line2, "Missing context icon"
         assert "85%" in line2
         assert "[" in line2 and "]" in line2, "Missing progress bar"
@@ -124,13 +125,14 @@ class TestFullStatuslineOutput:
         # Line 1: Identity with labels
         line1 = lines[0]
         assert "📁" in line1 and "Directory:" in line1 and "my-project" in line1
-        assert "🌿" in line1 and "Git branch:" in line1 and "feature/new-api" in line1
         assert "🤖" in line1 and "Model:" in line1 and "claude-sonnet-4-5-20250929" in line1
         assert "📟" in line1 and "Version:" in line1 and "v1.0.85" in line1
         assert "🎨" in line1 and "Style:" in line1 and "markdown" in line1
+        assert "🌿" not in line1, "Git branch should not be on line 1"
 
-        # Line 2: Status with labels
+        # Line 2: Status with labels (branch, context, duration)
         line2 = lines[1]
+        assert "🌿" in line2 and "Git branch:" in line2 and "feature/new-api" in line2
         assert "🧠" in line2 and "Context remaining:" in line2 and "75%" in line2
         assert "[" in line2 and "]" in line2, "Missing progress bar"
         assert "⌛" in line2 and "Duration:" in line2 and "1h 0m" in line2
