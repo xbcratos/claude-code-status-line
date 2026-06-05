@@ -492,6 +492,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test coverage stats (v1.2.6): 75% coverage (1331 statements)
 - git_utils.py now at 100% coverage
 
+## [1.2.9] - 2026-06-05
+
+### Fixed
+- **macOS CPU usage rendered blank**: the macOS CPU path ran `top -l 1 -n 0` with a 1.0s subprocess timeout, but that command needs a full sampling interval (~2s) to compute a CPU percentage. It always timed out, so `get_cpu_usage()` returned an empty string and the CPU field rendered blank whenever enabled. The timeout is now 3.0s.
+
+### Documentation
+- Added a Troubleshooting note that enabling CPU usage on macOS adds a ~2s rendering delay because of how `top` samples, and that the field is best left disabled if the delay is unwelcome.
+
 ## [1.2.8] - 2026-05-06
 
 ### Changed
