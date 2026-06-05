@@ -313,6 +313,16 @@ Test breakdown: 247 tests (236 unit tests + 11 integration tests)
 - Ensure you're on a branch with an associated pull request
 - PR status will appear as "PR#123" in green (approved/passing), yellow (draft/pending), or red (failing/changes requested)
 
+### CPU usage adds rendering delay (macOS)
+
+- The **CPU Usage** field is disabled by default. If you enable it on macOS, be
+  aware that it relies on the `top` command, which needs a full sampling
+  interval to compute a percentage and takes roughly **2 seconds** to return.
+- Because the statusline renders on every prompt, enabling CPU usage will make
+  the statusline noticeably slower to appear. Memory and battery fields are not
+  affected.
+- If the delay bothers you, leave CPU usage disabled.
+
 ## Uninstallation
 
 To remove the statusline tool:

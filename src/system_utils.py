@@ -184,7 +184,9 @@ def _get_cpu_macos() -> str:
             ['top', '-l', '1', '-n', '0'],
             capture_output=True,
             text=True,
-            timeout=1.0
+            # macOS `top` needs a full sampling interval to compute CPU
+            # percentages, which reliably exceeds 1s; 1.0s always timed out.
+            timeout=3.0
         )
         if result.returncode == 0:
             # Parse CPU line: "CPU usage: 12.34% user, 5.67% sys, 82.0% idle"
