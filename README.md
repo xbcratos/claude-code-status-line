@@ -13,6 +13,7 @@ A highly customizable statusline tool for Claude Code that provides fine-grained
 ## Features
 
 - **Two Display Modes**: Compact (icons only) and verbose (labeled) formats to suit your preferences
+- **Reasoning Effort** (v1.3.0+): Shows the effort level next to the model
 - **Fine-grained Control**: Show/hide individual fields like model, version, context, tokens, cost, git branch, and more
 - **System Monitoring** (v1.2.0+): Real-time CPU usage, memory usage, and battery level display
 - **Python Environment Detection** (v1.2.0+): Display Python version and active virtual environment
@@ -91,15 +92,15 @@ The configuration tool provides:
 
 **Compact Mode** (default) - Icons and values only:
 ```
-📁 my-project  🤖 claude-sonnet-4-5-20250929  📟 v1.0.85  🐍 3.11.5  🕐 2026-02-05 15:30:42
-🌿 main ✓  🧠 85% [========--]  ⌛ 30m
+📁 my-project  🤖 claude-opus-5-6 (high)  📟 2.1.358  🐍 3.11.5  🕐 2026-12-29 15:30:42
+🌿 my-feature ✓ PR#123  🧠 85% [========--]  ⌛ 30m
 📊 75000 tok (2500 tpm)  💰 $12.50 ($25.00/h)  💻 25%  🧮 8.5GB  🔋 85%
 ```
 
 **Verbose Mode** - Labeled fields for clarity:
 ```
-📁 Directory: my-project  🤖 Model: claude-sonnet-4-5-20250929  📟 Version: v1.0.85  🐍 Python: 3.11.5  🕐 Time: 2026-02-05 15:30:42
-🌿 Git branch: main ✓  🧠 Context remaining: 85% [========--]  ⌛ Duration: 30m
+📁 Directory: my-project  🤖 Model: claude-opus-5-6 (high)  📟 Version: 2.1.358  🐍 Python: 3.11.5  🕐 Time: 2026-12-29 15:30:42
+🌿 Git branch: my-feature ✓ PR#123  🧠 Context remaining: 85% [========--]  ⌛ Duration: 30m
 📊 Tokens: 75000 tok (2500 tpm)  💰 Cost: $12.50 ($25.00/h)  💻 CPU: 25%  🧮 Memory: 8.5GB  🔋 Battery: 85%
 ```
 
@@ -250,12 +251,12 @@ or by editing `~/.claude-code-statusline/config.json` directly.
 Test the statusline with mock data:
 
 ```bash
-echo '{"model":{"display_name":"Sonnet 4"},"version":"v1.0.85","context_window":{"remaining_percentage":95,"total_input_tokens":1000,"total_output_tokens":500},"workspace":{"current_dir":"'$(pwd)'"},"cost":{"total_cost_usd":2.48,"total_duration_ms":720000}}' | python3 ~/.claude-code-statusline/statusline.py
+echo '{"model":{"id":"claude-opus-5-6"},"effort":{"level":"high"},"pr":{"number":123,"review_state":"approved"},"version":"2.1.358","context_window":{"remaining_percentage":95,"total_input_tokens":1000,"total_output_tokens":500},"workspace":{"current_dir":"'$(pwd)'"},"cost":{"total_cost_usd":2.48,"total_duration_ms":720000}}' | python3 ~/.claude-code-statusline/statusline.py
 ```
 
 ### Automated Testing
 
-The project includes a comprehensive test suite with **247 tests** covering all core functionality.
+The project includes a comprehensive test suite with **242 tests** covering all core functionality.
 
 **Run tests:**
 ```bash
