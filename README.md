@@ -49,10 +49,15 @@ chmod +x install.sh
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.claude-code-statusline/statusline.py"
+    "command": "~/.claude-code-statusline/statusline.py",
+    "refreshInterval": 10
   }
 }
 ```
+
+   `refreshInterval` (Claude Code 2.1.97 or later) re-runs the status line every
+   10 seconds, so the clock and git status stay current while a session is idle.
+   Remove it to update only on session events.
 
 5. Restart Claude Code
 
@@ -101,7 +106,7 @@ The configuration tool provides:
 ### Available Fields
 
 **Session Information:**
-- **Model**: Claude model ID (e.g., "claude-sonnet-4-5-20250929")
+- **Model**: Claude model ID, followed by the reasoning effort level when the model supports one (e.g., "claude-opus-5-6 (high)"). The effort level requires Claude Code 2.1.119 or later
 - **Version**: Claude Code version
 - **Context Remaining**: Percentage of context window remaining (with progress bar)
 - **Tokens**: Total input + output tokens (with tokens per minute)
@@ -109,7 +114,7 @@ The configuration tool provides:
 - **Git Branch**: Current git branch with color-coded status indicators:
   - ✓ clean (green), ★ dirty (yellow)
   - ↑N ahead (cyan), ↓N behind (purple)
-  - PR status: approved/passing (green), draft/pending (yellow), failing/changes requested (red)
+  - PR status: draft (yellow), changes requested (red), any other open PR (green)
 - **Cost**: Total cost in USD (with cost per hour)
 - **Duration**: Session duration
 - **Lines Changed**: Total lines added + removed
@@ -280,7 +285,7 @@ python3 -m pytest tests/ --cov=src --cov-report=term-missing
 - python_utils.py: 71%
 - configure.py: 0% (interactive CLI, not unit-tested)
 
-Test breakdown: 247 tests (236 unit tests + 11 integration tests)
+Test breakdown: 242 tests (231 unit tests + 11 integration tests)
 
 ## Troubleshooting
 
@@ -308,18 +313,17 @@ Test breakdown: 247 tests (236 unit tests + 11 integration tests)
 - See [Branch Name Truncation](#branch-name-truncation) above.
 
 ### PR status not showing
-- Ensure GitHub CLI (gh) is installed: `gh --version`
-- Authenticate with GitHub: `gh auth login`
+- Claude Code supplies the PR data: version 2.1.145 or later is required
 - Ensure you're on a branch with an associated pull request
-- PR status will appear as "PR#123" in green (approved/passing), yellow (draft/pending), or red (failing/changes requested)
+- PR status will appear as "PR#123" in yellow (draft), red (changes requested), or green (any other open PR)
 
 ### CPU usage adds rendering delay (macOS)
 
 - The **CPU Usage** field is disabled by default. If you enable it on macOS, be
   aware that it relies on the `top` command, which needs a full sampling
   interval to compute a percentage and takes roughly **2 seconds** to return.
-- Because the statusline renders on every prompt, enabling CPU usage will make
-  the statusline noticeably slower to appear. Memory and battery fields are not
+- Because the statusline renders on every update, enabling CPU usage will make
+  the statusline noticeably slower to appear. Hidden fields are not measured. Memory and battery fields are not
   affected.
 - If the delay bothers you, leave CPU usage disabled.
 

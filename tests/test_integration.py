@@ -343,6 +343,7 @@ class TestInstallationHelper:
             assert "statusLine" in settings
             assert settings["statusLine"]["type"] == "command"
             assert settings["statusLine"]["command"] == "~/.claude-code-statusline/statusline.py"
+            assert settings["statusLine"]["refreshInterval"] == 10
 
     def test_install_helper_preserves_existing_settings(self):
         """Test that install_helper.py preserves existing settings."""

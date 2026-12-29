@@ -29,6 +29,44 @@ class TestExtractData:
         result = extract_data(json_data, config)
         assert result["model"] == "Sonnet 4"
 
+    def test_extract_model_appends_effort_level(self):
+        """Test shows the reasoning effort next to the model."""
+        json_data = {"model": {"id": "claude-opus-5"}, "effort": {"level": "high"}}
+        assert extract_data(json_data, {})["model"] == "claude-opus-5 (high)"
+
+    def test_effort_without_model_is_ignored(self):
+        """Test effort alone does not create a model field."""
+        assert "model" not in extract_data({"effort": {"level": "high"}}, {})
+
+    def test_extract_pr_from_json(self, tmp_path):
+        """Test the PR sent by Claude Code is shown after the branch."""
+        (tmp_path / ".git").mkdir()
+        (tmp_path / ".git" / "HEAD").write_text("ref: refs/heads/feature\n")
+        json_data = {
+            "workspace": {"current_dir": str(tmp_path)},
+            "pr": {"number": 42, "review_state": "approved"},
+        }
+        git_branch = extract_data(json_data, {})["git_branch"]
+        assert git_branch.startswith("feature")
+        assert "PR#42" in git_branch
+
+    def test_only_visible_system_fields_are_measured(self):
+        """Test hidden system fields are never sampled."""
+        config = {"visible_fields": {"cpu_usage": False, "memory_usage": True}}
+        with patch("data_extractor.get_cpu_usage") as cpu, \
+                patch("data_extractor.get_memory_usage", return_value="8GB"), \
+                patch("data_extractor.get_battery_status") as battery:
+            result = extract_data({}, config)
+        assert result["memory_usage"] == "8GB"
+        cpu.assert_not_called()
+        battery.assert_not_called()
+
+    def test_visible_cpu_is_measured(self):
+        """Test the CPU field still renders when enabled."""
+        with patch("data_extractor.get_cpu_usage", return_value="12%"):
+            result = extract_data({}, {"visible_fields": {"cpu_usage": True}})
+        assert result["cpu_usage"] == "12%"
+
     def test_extract_version(self):
         """Test extracts version."""
         json_data = {"version": "v1.0.85"}

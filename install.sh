@@ -79,7 +79,8 @@ else
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.claude-code-statusline/statusline.py"
+    "command": "~/.claude-code-statusline/statusline.py",
+    "refreshInterval": 10
   }
 }
 EOF

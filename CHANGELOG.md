@@ -492,6 +492,19 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Updated test coverage stats (v1.2.6): 75% coverage (1331 statements)
 - git_utils.py now at 100% coverage
 
+## [1.3.0] - 2026-12-29
+
+### Added
+- **Reasoning effort next to the model**: the model field now renders as `claude-opus-5-6 (high)` when the model supports effort levels. Requires Claude Code 2.1.119 or later; otherwise only the model is shown.
+- **Periodic refresh**: the installer sets `refreshInterval` to 10 seconds, so the clock and git status stay current while a session is idle. Requires Claude Code 2.1.97 or later.
+
+### Changed
+- **PR status comes from Claude Code**: the PR number and review state are read from the JSON input instead of running `gh pr view` on every render. Requires Claude Code 2.1.145 or later; the GitHub CLI is no longer needed. The color reflects the review state only, not CI checks.
+- **Hidden system fields are no longer measured**: CPU, memory and battery are read only when visible. On macOS this removes about a second from every render when the CPU field is hidden.
+
+### Tests
+- Replaced the `gh` tests with review-state tests, and added tests for effort, PR input and hidden system fields. Total tests: 242 (was 247).
+
 ## [1.2.9] - 2026-06-05
 
 ### Fixed

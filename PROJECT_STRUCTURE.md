@@ -232,12 +232,12 @@ Fast git branch detection with graceful fallback and GitHub PR status integratio
 **Key Functions:**
 - `get_git_branch(cwd: str) -> str`: Get current branch name
 - `get_git_status(cwd: str) -> str`: Get git status indicators (clean/dirty, ahead/behind)
-- `get_pr_status(cwd: str) -> str`: Get PR status with color-coded indicators (v1.2.3+)
+- `format_pr_status(pull_request: Dict[str, Any]) -> str`: Format the PR sent by Claude Code with color-coded review state
 
 **Performance:**
 - Primary: Fast `.git/HEAD` file reading
 - Fallback: Git command with 0.5s timeout
-- PR status: GitHub CLI with 2.0s timeout for API calls
+- PR status: read from the Claude Code JSON input, no external call
 
 **Type Hints:** Full type annotations
 

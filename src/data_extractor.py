@@ -10,7 +10,7 @@ from datetime import datetime
 from typing import Dict, Any
 
 import constants
-from git_utils import get_git_branch, get_git_status, get_pr_status, truncate_branch_name
+from git_utils import get_git_branch, get_git_status, format_pr_status, truncate_branch_name
 from system_utils import get_cpu_usage, get_memory_usage, get_battery_status
 from python_utils import get_python_version
 
@@ -29,7 +29,7 @@ class DataExtractor:
 
         Args:
             json_data: Raw JSON data from Claude Code
-            config: Configuration dictionary (unused currently, for future extensibility)
+            config: Configuration dictionary
 
         Returns:
             Dictionary containing extracted and computed fields
@@ -43,7 +43,7 @@ class DataExtractor:
         data.update(self._extract_cost(json_data, data))
         data.update(self._extract_output_style(json_data))
         # System and environment fields
-        data.update(self._extract_system_info())
+        data.update(self._extract_system_info(config))
         data.update(self._extract_python_info())
         data.update(self._extract_datetime())
         return data
@@ -52,7 +52,8 @@ class DataExtractor:
         """
         Extract model information.
 
-        Prefers model ID over display name for specificity.
+        Prefers model ID over display name for specificity, and appends the
+        reasoning effort level when the model supports one.
 
         Args:
             json_data: Raw JSON data
@@ -67,6 +68,10 @@ class DataExtractor:
             elif "display_name" in json_data["model"]:
                 # Fallback to display_name if id not available
                 data["model"] = json_data["model"]["display_name"]
+
+        effort_level = json_data.get("effort", {}).get("level")
+        if effort_level and "model" in data:
+            data["model"] = f"{data['model']} ({effort_level})"
         return data
 
     def _extract_version(self, json_data: Dict[str, Any]) -> Dict[str, Any]:
@@ -151,7 +156,7 @@ class DataExtractor:
                     parts.append(git_status)
 
                 # Add PR status if available
-                pr_status = get_pr_status(cwd)
+                pr_status = format_pr_status(json_data.get("pr", {}))
                 if pr_status:
                     parts.append(pr_status)
 
@@ -224,29 +229,32 @@ class DataExtractor:
             data["output_style"] = json_data["output_style"]["name"]
         return data
 
-    def _extract_system_info(self) -> Dict[str, Any]:
+    def _extract_system_info(self, config: Dict[str, Any]) -> Dict[str, Any]:
         """
-        Extract system monitoring information.
+        Extract system monitoring information for the visible fields.
 
-        Includes CPU usage, memory usage, and battery status.
+        Hidden fields are not measured: sampling CPU usage alone can take
+        more than a second.
+
+        Args:
+            config: Configuration dictionary (used for field visibility)
 
         Returns:
-            Dictionary with system info fields if available
+            Dictionary with CPU, memory and battery fields if visible and available
         """
+        visible_fields = config.get(constants.CONFIG_KEY_VISIBLE_FIELDS, {})
+        readers = {
+            constants.FIELD_CPU_USAGE: get_cpu_usage,
+            constants.FIELD_MEMORY_USAGE: get_memory_usage,
+            constants.FIELD_BATTERY: get_battery_status,
+        }
+
         data = {}
-
-        cpu = get_cpu_usage()
-        if cpu:
-            data["cpu_usage"] = cpu
-
-        memory = get_memory_usage()
-        if memory:
-            data["memory_usage"] = memory
-
-        battery = get_battery_status()
-        if battery:
-            data["battery"] = battery
-
+        for field_name, read_value in readers.items():
+            if visible_fields.get(field_name, False):
+                value = read_value()
+                if value:
+                    data[field_name] = value
         return data
 
     def _extract_python_info(self) -> Dict[str, Any]:

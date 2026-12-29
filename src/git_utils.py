@@ -1,11 +1,15 @@
 import os
 import subprocess
-import json
 from pathlib import Path
-from typing import Optional, Tuple
+from typing import Any, Dict, Optional, Tuple
 
 import constants
 from colors import colorize
+
+PR_REVIEW_STATE_COLORS: Dict[str, str] = {
+    "changes_requested": constants.COLOR_RED,
+    "draft": constants.COLOR_YELLOW,
+}
 
 
 def get_git_status(cwd: str) -> str:
@@ -195,67 +199,25 @@ def truncate_branch_name(branch: str, max_length: int) -> str:
     return branch[: max_length - 1] + constants.BRANCH_TRUNCATION_ELLIPSIS
 
 
-def get_pr_status(cwd: str) -> str:
+def format_pr_status(pull_request: Dict[str, Any]) -> str:
     """
-    Get PR status for the current branch using GitHub CLI.
+    Format the pull request of the current branch as colored text.
 
-    Returns a colored PR status string:
-    - Green: PR is approved or all checks pass
-    - Yellow: PR is in draft state
-    - Red: PR has failing checks or changes requested
+    - Red: changes requested
+    - Yellow: draft
+    - Green: any other review state
 
     Args:
-        cwd: Current working directory path
+        pull_request: The "pr" object from the Claude Code JSON input
 
     Returns:
-        Colored PR status string (e.g., "PR#123") or empty string
+        Colored PR text (e.g., "PR#123") or empty string without a PR number
     """
-    try:
-        # Check if gh CLI is available and we're in a GitHub repo
-        # Use longer timeout for gh command since it makes API calls
-        result = subprocess.run(
-            ['gh', 'pr', 'view', '--json', 'number,isDraft,reviewDecision,statusCheckRollup'],
-            cwd=cwd,
-            capture_output=True,
-            text=True,
-            timeout=constants.GH_COMMAND_TIMEOUT_SECONDS
-        )
-
-        if result.returncode != 0:
-            # No PR for this branch or gh not available
-            return ""
-
-        pr_data = json.loads(result.stdout)
-        pr_number = pr_data.get('number')
-        if not pr_number:
-            return ""
-
-        # Determine color based on PR state
-        is_draft = pr_data.get('isDraft', False)
-        review_decision = pr_data.get('reviewDecision', '')
-        status_checks = pr_data.get('statusCheckRollup', [])
-
-        # Determine overall status
-        color = 'green'  # Default to green (optimistic)
-
-        if is_draft:
-            color = 'yellow'
-        elif review_decision == 'CHANGES_REQUESTED':
-            color = 'red'
-        elif status_checks:
-            # Check if any status checks failed
-            for check in status_checks:
-                status = check.get('status') or check.get('conclusion')
-                if status in ['FAILURE', 'ERROR', 'CANCELLED', 'TIMED_OUT']:
-                    color = 'red'
-                    break
-                elif status in ['PENDING', 'IN_PROGRESS']:
-                    color = 'yellow'
-                    break
-
-        pr_text = f"PR#{pr_number}"
-        return colorize(pr_text, color)
-
-    except (subprocess.SubprocessError, FileNotFoundError, json.JSONDecodeError, ValueError):
-        # gh not installed, timeout, or invalid JSON
+    pr_number = pull_request.get("number")
+    if not pr_number:
         return ""
+
+    color = PR_REVIEW_STATE_COLORS.get(
+        pull_request.get("review_state"), constants.COLOR_GREEN
+    )
+    return colorize(f"PR#{pr_number}", color)

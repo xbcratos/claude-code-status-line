@@ -14,6 +14,8 @@ import os
 import sys
 from pathlib import Path
 
+REFRESH_INTERVAL_SECONDS = 10
+
 
 def create_default_config(install_dir: str) -> int:
     """
@@ -68,7 +70,8 @@ def update_claude_settings(settings_file: Path) -> int:
         # Update statusLine configuration
         settings["statusLine"] = {
             "type": "command",
-            "command": "~/.claude-code-statusline/statusline.py"
+            "command": "~/.claude-code-statusline/statusline.py",
+            "refreshInterval": REFRESH_INTERVAL_SECONDS
         }
 
         # Save settings

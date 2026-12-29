@@ -22,7 +22,8 @@ If the installer didn't automatically update your settings, add this to `~/.clau
 {
   "statusLine": {
     "type": "command",
-    "command": "~/.claude-code-statusline/statusline.py"
+    "command": "~/.claude-code-statusline/statusline.py",
+    "refreshInterval": 10
   }
 }
 ```
